@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  isAdmin   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  posts     Job[]    @relation("poster")
+  applications Application[]
+  ratingsReceived Rating[] @relation("rated")
+}
+
+model Job {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String   @db.Text
+  category    String
+  location    String?
+  budget      Int
+  isPaid      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  posterId    Int
+  poster      User     @relation("poster", fields: [posterId], references: [id])
+  applications Application[]
+  rating      Rating?
+}
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  coverNote String   @db.Text
+  jobId     Int
+  job       Job      @relation(fields: [jobId], references: [id])
+  applicantId Int
+  applicant User     @relation(fields: [applicantId], references: [id])
+  createdAt DateTime @default(now())
+  hired     Boolean  @default(false)
+}
+
+model Rating {
+  id        Int      @id @default(autoincrement())
+  score     Int
+  jobId     Int      @unique
+  job       Job      @relation(fields: [jobId], references: [id])
+  ratedId   Int
+  rated     User     @relation("rated", fields: [ratedId], references: [id])
+  createdAt DateTime @default(now())
+}
